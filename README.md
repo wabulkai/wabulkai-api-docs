@@ -104,6 +104,10 @@ Ready-to-run examples are available in [`/examples`](./examples):
 - **Node.js (Axios):** [`examples/send_text.js`](./examples/send_text.js)
 - **Python (Requests):** [`examples/send_text.py`](./examples/send_text.py)
 - **PHP (cURL):** [`examples/send_text.php`](./examples/send_text.php)
+- **n8n Workflow (Import JSON):** [`examples/n8n_send_whatsapp_workflow.json`](./examples/n8n_send_whatsapp_workflow.json)
+
+### License
+Released under the [MIT License](./LICENSE).
 
 ### Postman Collection
 Import [`WABulkAI.postman_collection.json`](./WABulkAI.postman_collection.json) into Postman, set `baseUrl` (`https://wabulkai.in/api`), `apiKey`, and `sessionId`, and start testing immediately.

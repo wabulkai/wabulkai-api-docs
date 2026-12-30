@@ -1,0 +1,43 @@
+{
+  "name": "WABulk AI — Send WhatsApp Message",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger-1",
+      "name": "When clicking 'Test workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://wabulkai.in/api/messages/send-text",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Content-Type", "value": "application/json" },
+            { "name": "x-api-key", "value": "YOUR_WABULKAI_API_KEY" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"sessionId\": 1,\n  \"to\": \"919876543210\",\n  \"text\": \"Hello from n8n + WABulk AI!\"\n}",
+        "options": {}
+      },
+      "id": "http-send-whatsapp-1",
+      "name": "Send WhatsApp via WABulk AI",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    }
+  ],
+  "connections": {
+    "When clicking 'Test workflow'": {
+      "main": [[{ "node": "Send WhatsApp via WABulk AI", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "tags": ["whatsapp", "wabulkai", "automation"]
+}
