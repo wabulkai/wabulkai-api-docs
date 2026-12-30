@@ -1,0 +1,120 @@
+{
+  "info": {
+    "name": "WABulk AI — Public REST API",
+    "description": "Official Postman collection for WABulk AI WhatsApp AI Automation & Multi-Device REST API (https://wabulkai.in).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "https://wabulkai.in/api", "type": "string" },
+    { "key": "apiKey", "value": "YOUR_API_KEY", "type": "string" },
+    { "key": "sessionId", "value": "1", "type": "string" },
+    { "key": "recipient", "value": "919876543210", "type": "string" }
+  ],
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      { "key": "key", "value": "x-api-key", "type": "string" },
+      { "key": "value", "value": "{{apiKey}}", "type": "string" },
+      { "key": "in", "value": "header", "type": "string" }
+    ]
+  },
+  "item": [
+    {
+      "name": "Sessions",
+      "item": [
+        {
+          "name": "List Sessions",
+          "request": { "method": "GET", "url": "{{baseUrl}}/sessions" }
+        },
+        {
+          "name": "Check Session Status",
+          "request": { "method": "GET", "url": "{{baseUrl}}/sessions/{{sessionId}}/status" }
+        },
+        {
+          "name": "Get QR Code",
+          "request": { "method": "GET", "url": "{{baseUrl}}/sessions/{{sessionId}}/qr" }
+        },
+        {
+          "name": "Request 8-Digit Pairing Code",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"phone\": \"{{recipient}}\"\n}" },
+            "url": "{{baseUrl}}/sessions/{{sessionId}}/pairing-code"
+          }
+        },
+        {
+          "name": "Toggle AI Auto-Reply",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"enabled\": true\n}" },
+            "url": "{{baseUrl}}/sessions/{{sessionId}}/toggle-gemini"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Messages",
+      "item": [
+        {
+          "name": "Send Text Message",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sessionId\": {{sessionId}},\n  \"to\": \"{{recipient}}\",\n  \"text\": \"Hello from WABulk AI!\"\n}"
+            },
+            "url": "{{baseUrl}}/messages/send-text"
+          }
+        },
+        {
+          "name": "Send Reaction",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sessionId\": {{sessionId}},\n  \"to\": \"{{recipient}}\",\n  \"messageId\": \"MESSAGE_ID\",\n  \"emoji\": \"👍\"\n}"
+            },
+            "url": "{{baseUrl}}/messages/send-reaction"
+          }
+        },
+        {
+          "name": "Send Location",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sessionId\": {{sessionId}},\n  \"to\": \"{{recipient}}\",\n  \"latitude\": 22.5726,\n  \"longitude\": 88.3639,\n  \"name\": \"WABulk AI Office\"\n}"
+            },
+            "url": "{{baseUrl}}/messages/send-location"
+          }
+        },
+        {
+          "name": "Send Poll",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sessionId\": {{sessionId}},\n  \"to\": \"{{recipient}}\",\n  \"question\": \"How would you rate our support?\",\n  \"options\": [\"Excellent\", \"Good\", \"Needs Improvement\"]\n}"
+            },
+            "url": "{{baseUrl}}/messages/send-poll"
+          }
+        }
+      ]
+    },
+    {
+      "name": "System",
+      "item": [
+        {
+          "name": "Get Platform Version",
+          "request": { "method": "GET", "url": "{{baseUrl}}/version" }
+        }
+      ]
+    }
+  ]
+}
