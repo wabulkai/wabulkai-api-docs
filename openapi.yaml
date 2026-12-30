@@ -1,0 +1,328 @@
+openapi: 3.0.3
+info:
+  title: WABulk AI Public REST API
+  version: 1.0.0
+  description: |
+    Official public REST API specification for **WABulk AI** (https://wabulkai.in) —
+    Multilingual WhatsApp AI Automation, Anti-Ban Bulk Broadcast, Interactive Messages & Webhooks.
+    0% AI Markup • 0% Per-Message Fee.
+  contact:
+    name: WABulk AI Support
+    url: https://wabulkai.in/v2/landing
+    email: support@wabulkai.in
+  license:
+    name: MIT
+    url: https://github.com/wabulkai/wabulkai-api-docs/blob/main/LICENSE
+
+servers:
+  - url: https://wabulkai.in/api
+    description: Production API
+
+security:
+  - ApiKeyAuth: []
+
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: x-api-key
+      description: Scoped API key generated under Developer Hub → API Keys.
+  schemas:
+    StandardResponse:
+      type: object
+      properties:
+        status:
+          type: boolean
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          type: object
+        timestamp:
+          type: string
+          format: date-time
+    SendTextRequest:
+      type: object
+      required: [to, text]
+      properties:
+        sessionId:
+          type: integer
+          example: 1
+        to:
+          type: string
+          description: Recipient phone number with country code (digits only).
+          example: "919876543210"
+        text:
+          type: string
+          description: Supports Spintax variations like "{Hi|Hello} {{phone}}!".
+          example: "Hello! Your order #1024 is confirmed."
+        skipWhatsAppCheck:
+          type: boolean
+          default: false
+    SendButtonsRequest:
+      type: object
+      required: [to, text, buttons]
+      properties:
+        sessionId:
+          type: integer
+          example: 1
+        to:
+          type: string
+          example: "919876543210"
+        text:
+          type: string
+          example: "Choose an option below:"
+        footer:
+          type: string
+          example: "WABulk AI"
+        buttons:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                example: "btn_yes"
+              text:
+                type: string
+                example: "View Pricing"
+
+paths:
+  /version:
+    get:
+      tags: [System]
+      summary: Get platform version and uptime
+      security: []
+      responses:
+        "200":
+          description: Platform version returned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StandardResponse"
+
+  /sessions:
+    get:
+      tags: [Sessions]
+      summary: List connected WhatsApp sessions
+      responses:
+        "200":
+          description: List of sessions
+        "401":
+          description: Invalid or missing API key
+    post:
+      tags: [Sessions]
+      summary: Create a new WhatsApp session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name:
+                  type: string
+                  example: "Sales Team"
+      responses:
+        "200":
+          description: Session created
+
+  /sessions/{sessionId}/status:
+    get:
+      tags: [Sessions]
+      summary: Check live session connection status
+      parameters:
+        - in: path
+          name: sessionId
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Session status returned
+
+  /sessions/{sessionId}/qr:
+    get:
+      tags: [Sessions]
+      summary: Retrieve QR code for session linking
+      parameters:
+        - in: path
+          name: sessionId
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: QR code data returned
+
+  /sessions/{sessionId}/pairing-code:
+    post:
+      tags: [Sessions]
+      summary: Request 8-digit phone pairing code (no camera required)
+      parameters:
+        - in: path
+          name: sessionId
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone]
+              properties:
+                phone:
+                  type: string
+                  example: "919876543210"
+      responses:
+        "200":
+          description: 8-digit pairing code generated
+
+  /sessions/{sessionId}/toggle-gemini:
+    patch:
+      tags: [Sessions]
+      summary: Enable or disable 24/7 AI auto-reply
+      parameters:
+        - in: path
+          name: sessionId
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                enabled:
+                  type: boolean
+                  example: true
+      responses:
+        "200":
+          description: AI auto-reply toggled
+
+  /messages/send-text:
+    post:
+      tags: [Messages]
+      summary: Send a text message
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendTextRequest"
+      responses:
+        "200":
+          description: Message queued/sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StandardResponse"
+        "400":
+          description: Missing parameters or recipient not on WhatsApp
+        "401":
+          description: Invalid or missing API key
+        "429":
+          description: Rate limit exceeded
+
+  /messages/send-media:
+    post:
+      tags: [Messages]
+      summary: Send an image, video, or PDF document
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [to, media]
+              properties:
+                sessionId:
+                  type: integer
+                to:
+                  type: string
+                caption:
+                  type: string
+                media:
+                  type: string
+                  format: binary
+      responses:
+        "200":
+          description: Media sent
+
+  /messages/send-buttons:
+    post:
+      tags: [Interactive]
+      summary: Send interactive quick-reply buttons (Growth & Scale plans)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendButtonsRequest"
+      responses:
+        "200":
+          description: Interactive buttons sent
+        "403":
+          description: Plan upgrade required
+
+  /messages/send-location:
+    post:
+      tags: [Messages]
+      summary: Share map coordinates
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [to, latitude, longitude]
+              properties:
+                sessionId:
+                  type: integer
+                to:
+                  type: string
+                latitude:
+                  type: number
+                  example: 22.5726
+                longitude:
+                  type: number
+                  example: 88.3639
+                name:
+                  type: string
+                  example: "WABulk AI Office"
+      responses:
+        "200":
+          description: Location sent
+
+  /messages/send-poll:
+    post:
+      tags: [Messages]
+      summary: Send a WhatsApp poll
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [to, question, options]
+              properties:
+                sessionId:
+                  type: integer
+                to:
+                  type: string
+                question:
+                  type: string
+                options:
+                  type: array
+                  items:
+                    type: string
+      responses:
+        "200":
+          description: Poll sent

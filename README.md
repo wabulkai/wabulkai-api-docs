@@ -109,8 +109,35 @@ Ready-to-run examples are available in [`/examples`](./examples):
 ### License
 Released under the [MIT License](./LICENSE).
 
-### Postman Collection
-Import [`WABulkAI.postman_collection.json`](./WABulkAI.postman_collection.json) into Postman, set `baseUrl` (`https://wabulkai.in/api`), `apiKey`, and `sessionId`, and start testing immediately.
+### Send Media — Image / PDF (`POST /api/messages/send-media`)
+
+```bash
+curl -X POST "https://wabulkai.in/api/messages/send-media" \
+  -H "x-api-key: YOUR_API_KEY" \
+  -F "sessionId=1" \
+  -F "to=919876543210" \
+  -F "caption=Here is your invoice PDF" \
+  -F "media=@./invoice.pdf"
+```
+
+### Interactive Buttons (`POST /api/messages/send-buttons`)
+
+```json
+{
+  "sessionId": 1,
+  "to": "919876543210",
+  "text": "How can we help you today?",
+  "footer": "WABulk AI",
+  "buttons": [
+    { "id": "btn_price", "text": "View Pricing" },
+    { "id": "btn_trial", "text": "Start Free Trial" }
+  ]
+}
+```
+
+### OpenAPI 3.0 Spec & Postman Collection
+- **OpenAPI / Swagger Spec:** [`openapi.yaml`](./openapi.yaml) — import directly into Swagger, Insomnia, Hoppscotch, or Postman.
+- **Postman Collection:** Import [`WABulkAI.postman_collection.json`](./WABulkAI.postman_collection.json), set `baseUrl` (`https://wabulkai.in/api`), `apiKey`, and `sessionId`, and start testing immediately.
 
 ---
 
@@ -118,7 +145,34 @@ Import [`WABulkAI.postman_collection.json`](./WABulkAI.postman_collection.json) 
 
 Configure a **Webhook URL** per WhatsApp session inside the dashboard (or via `PATCH /api/sessions/:sessionId/settings`) to receive real-time HTTP `POST` events whenever incoming messages arrive.
 
-Always verify webhook authenticity using your session's configured **Webhook Secret** (HMAC-SHA256).
+Always verify webhook authenticity using your session's configured **Webhook Secret** (HMAC-SHA256):
+- **Node.js (Express):** [`examples/verify_webhook.js`](./examples/verify_webhook.js)
+- **Python (Flask):** [`examples/verify_webhook.py`](./examples/verify_webhook.py)
+
+### Sample Incoming Webhook Payload
+
+```json
+{
+  "event": "message.received",
+  "sessionId": 1,
+  "from": "919876543210",
+  "text": "Hi, share your price list?",
+  "messageId": "3EB0123456789ABCDEF",
+  "timestamp": "2026-12-30T14:55:00.000Z"
+}
+```
+
+---
+
+## ⚠️ HTTP Error Codes
+
+| Status | Meaning | How to Fix |
+| :--- | :--- | :--- |
+| `400` | Bad Request | Verify required fields (`to`, `text`, etc.) and check `NOT_ON_WHATSAPP` codes |
+| `401` | Unauthorized | Ensure `x-api-key` header is set and active under **Developer Hub → API Keys** |
+| `403` | Forbidden | Endpoint requires an upgraded plan (e.g., Interactive Messages on Growth/Scale) |
+| `429` | Too Many Requests | Respect your API key's configured RPM rate limit and retry with backoff |
+| `500` | Server Error | Retry briefly; contact `support@wabulkai.in` if persistent |
 
 ---
 
